@@ -9,9 +9,11 @@ files:
   - '!tests/**/*'
   - '!docs/**/*'
   - '!scripts/**/*'
+  - '!*.tsbuildinfo'
   - '!{tsconfig*.json,vitest.config.ts,electron.vite.config.ts,eslint.config.mjs}'
-asarUnpack:
-  - 'resources/**'
+extraResources:
+  - from: resources/icon.png
+    to: icon.png
 win:
   target:
     - target: portable
