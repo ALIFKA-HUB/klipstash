@@ -1,0 +1,22 @@
+appId: com.alifka.klipstash
+productName: KlipStash
+directories:
+  buildResources: resources
+  output: dist
+files:
+  - '!**/.vscode/*'
+  - '!src/**/*'
+  - '!tests/**/*'
+  - '!docs/**/*'
+  - '!scripts/**/*'
+  - '!{tsconfig*.json,vitest.config.ts,electron.vite.config.ts,eslint.config.mjs}'
+asarUnpack:
+  - 'resources/**'
+win:
+  target:
+    - target: portable
+      arch:
+        - x64
+  icon: resources/icon.ico
+portable:
+  artifactName: KlipStash-Portable-${version}.exe
