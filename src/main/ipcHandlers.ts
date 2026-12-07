@@ -14,7 +14,8 @@ import {
   type NoteSearchFilter,
   type NoteStatus,
   type SettingsStatus,
-  type StageFilesResult
+  type StageFilesResult,
+  type UpdateCheckResult
 } from '../shared/types'
 import type { NotesRepository } from './db/notesRepo'
 import { SqliteStore } from './db/sqlite'
@@ -24,6 +25,7 @@ import { isValidStoredFilename, type AttachmentStore } from './storage/attachmen
 import { exportVaultBackupZip, importVaultBackupZip } from './storage/backup'
 import { buildSafeMarkdownFilename, serializeNoteToMarkdown } from './storage/markdownExport'
 import { formatTrayTooltip } from './tray'
+import { checkLatestGitHubRelease } from './updater/checkRelease'
 import type { WindowManager } from './windows'
 
 export interface IpcDeps {
@@ -535,5 +537,9 @@ export function registerIpcHandlers(deps: IpcDeps): void {
     const status = applyRuntimeSettings(updated, typeof patch.autoStart === 'boolean')
     windows.broadcastSettingsChanged(status)
     return status
+  })
+
+  ipcMain.handle(IPC.APP_CHECK_UPDATES, async (): Promise<UpdateCheckResult> => {
+    return checkLatestGitHubRelease(app.getVersion())
   })
 }
