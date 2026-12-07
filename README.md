@@ -8,6 +8,8 @@ A local-first Windows quick-capture note and visual research vault built with El
 
 [**Download KlipStash for Windows (Portable `.exe`)**](https://github.com/ALIFKA-HUB/klipstash/releases/latest) | [UI System & Component Guide](./docs/UI.md)
 
+Live Website & Interactive Playground: https://alifka-hub.github.io/klipstash-landing/
+
 ---
 
 ## Visual Showcase
