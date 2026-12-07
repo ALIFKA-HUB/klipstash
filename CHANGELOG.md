@@ -6,11 +6,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-07
+
 ### Added
-- Visual showcase `README.md`, Studio Reading design guide (`docs/UI.md`), and 6 verified Electron desktop UI screenshots under `docs/screenshots/`.
-- Windows GitHub Actions CI workflow (`.github/workflows/ci.yml`) running unit tests, strict TypeScript typechecks, ESLint security checks, Electron bundle builds, production `npm audit` gate, and brand icon verification.
-- Deterministic SHA-256 checksum generator (`scripts/generate-checksums.mjs` with `.d.mts` declarations and TDD Vitest suite in `tests/checksums.test.ts`).
-- Tag-triggered (`v*`) Windows Portable `.exe` GitHub Release automation workflow (`.github/workflows/release-win.yml`) publishing `KlipStash-Portable-<version>.exe` alongside `SHA256SUMS.txt`.
+- **Obsidian-Friendly Markdown Note Export:** Export any note from `NoteDetailDrawer` via `Export .md` with YAML frontmatter (`id`, `status`, `pinned`, `created_at`, `updated_at`, `tags`), Markdown body, enriched `## Links` summaries (GitHub stars/language, Threads/X `@handle`, YouTube channel, Web links), `## Attachments` metadata, Windows-safe filename sanitization (blocking reserved device names and clamping to 64 characters), and inline export status feedback.
+- **Lightweight GitHub Releases Update Checker:** Manual `Check for Updates` card in `SettingsModal` backed by a TDD SemVer comparator and hardened `api.github.com/repos/ALIFKA-HUB/klipstash/releases/latest` client (5s timeout, 128 KB stream cap, manual redirect rejection, and strict `https://github.com/ALIFKA-HUB/klipstash/releases/` URL validation).
+- **Visual Documentation & Showcase:** Showcase `README.md`, Studio Reading design guide (`docs/UI.md`), and 6 verified Electron desktop UI screenshots under `docs/screenshots/`.
+- **Automated Windows CI/CD & SHA-256 Checksums:** Windows GitHub Actions CI workflow (`.github/workflows/ci.yml` running tests, typecheck, ESLint security checks, Electron build, production `npm audit`, and icon check), deterministic SHA-256 checksum generator (`scripts/generate-checksums.mjs` + `tests/checksums.test.ts`), and tag-triggered (`v*`) Windows Portable `.exe` release workflow (`.github/workflows/release-win.yml`) publishing `KlipStash-Portable-<version>.exe` alongside `SHA256SUMS.txt`.
 
 ### Fixed
 - Added explicit `30s` timeout on the 250 MB zip-bomb guard test in `tests/backup.test.ts` to prevent CI runner timeouts.

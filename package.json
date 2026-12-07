@@ -1,6 +1,6 @@
 {
   "name": "klipstash",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Local-first Windows quick-capture note and visual research vault",
   "main": "./out/main/index.js",
   "author": "Alifka",
