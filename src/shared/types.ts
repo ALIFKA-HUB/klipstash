@@ -130,6 +130,12 @@ export interface BackupImportResult {
   error?: string
 }
 
+export interface MarkdownExportResult {
+  canceled: boolean
+  filePath?: string
+  error?: string
+}
+
 export interface CreateNoteInput {
   body: string
   extraTags?: string[]

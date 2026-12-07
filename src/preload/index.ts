@@ -23,6 +23,7 @@ const klipApi: KlipApi = {
   listNotes: (filter) => ipcRenderer.invoke(IPC.NOTES_LIST, filter),
   listFacets: () => ipcRenderer.invoke(IPC.NOTES_FACETS),
   findDuplicateLinks: (urls) => ipcRenderer.invoke(IPC.NOTES_FIND_DUPLICATES, urls),
+  exportNoteMarkdown: (id) => ipcRenderer.invoke(IPC.NOTES_EXPORT_MARKDOWN, id),
   getDraft: () => ipcRenderer.invoke(IPC.DRAFT_GET),
   saveDraft: (input) => ipcRenderer.invoke(IPC.DRAFT_SAVE, input),
   clearDraft: () => ipcRenderer.invoke(IPC.DRAFT_CLEAR),

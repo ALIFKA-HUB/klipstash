@@ -1,3 +1,4 @@
+import { writeFile } from 'node:fs/promises'
 import { app, clipboard, dialog, ipcMain, nativeImage, shell, type Tray } from 'electron'
 import { IPC } from '../shared/ipc'
 import {
@@ -7,6 +8,7 @@ import {
   type BackupExportResult,
   type BackupImportResult,
   type LinkSource,
+  type MarkdownExportResult,
   type NoteAttachment,
   type NoteRecord,
   type NoteSearchFilter,
@@ -20,6 +22,7 @@ import type { HotkeyManager } from './hotkey'
 import { fetchLinkMetadata } from './metadata/linkFetcher'
 import { isValidStoredFilename, type AttachmentStore } from './storage/attachments'
 import { exportVaultBackupZip, importVaultBackupZip } from './storage/backup'
+import { buildSafeMarkdownFilename, serializeNoteToMarkdown } from './storage/markdownExport'
 import { formatTrayTooltip } from './tray'
 import type { WindowManager } from './windows'
 
@@ -282,6 +285,35 @@ export function registerIpcHandlers(deps: IpcDeps): void {
     if (!Array.isArray(urls)) return []
     return getRepo().findDuplicateLinks(sanitizeStringArray(urls, 50))
   })
+
+  ipcMain.handle(
+    IPC.NOTES_EXPORT_MARKDOWN,
+    async (_event, id: unknown): Promise<MarkdownExportResult> => {
+      const safeId = requireNonEmptyString(id, 'note id')
+      const note = getRepo().getNoteById(safeId)
+      if (!note) {
+        return { canceled: false, error: 'Note not found.' }
+      }
+      const res = await dialog.showSaveDialog({
+        title: 'Export Note as Markdown',
+        defaultPath: buildSafeMarkdownFilename(note),
+        filters: [{ name: 'Markdown File', extensions: ['md'] }]
+      })
+      if (res.canceled || !res.filePath) {
+        return { canceled: true }
+      }
+      try {
+        const markdown = serializeNoteToMarkdown(note)
+        await writeFile(res.filePath, markdown, 'utf8')
+        return { canceled: false, filePath: res.filePath }
+      } catch (err) {
+        return {
+          canceled: false,
+          error: err instanceof Error ? err.message : 'Markdown export failed.'
+        }
+      }
+    }
+  )
 
   ipcMain.handle(IPC.DRAFT_GET, () => getRepo().getDraft())
 

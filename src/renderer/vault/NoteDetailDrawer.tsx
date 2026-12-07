@@ -10,9 +10,11 @@ import {
   type ReactElement
 } from 'react'
 import {
+  AlertTriangle,
   Check,
   CheckCircle2,
   Copy,
+  Download,
   FileText,
   Inbox,
   Pencil,
@@ -42,6 +44,11 @@ interface LightboxImage {
   name: string
 }
 
+interface ExportFeedback {
+  ok: boolean
+  text: string
+}
+
 const FULL_DATE_FORMATTER = new Intl.DateTimeFormat('en-US', {
   dateStyle: 'medium',
   timeStyle: 'short'
@@ -55,6 +62,11 @@ function formatBytes(bytes: number): string {
   if (bytes < 1024) return `${bytes} B`
   if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`
+}
+
+function extractBasename(filePath: string): string {
+  const parts = filePath.split(/[/\\]/).filter(Boolean)
+  return parts[parts.length - 1] ?? 'note.md'
 }
 
 const DRAWER_STYLE: CSSProperties = {
@@ -119,6 +131,18 @@ const FILE_ROW_STYLE: CSSProperties = {
   borderColor: 'var(--border-subtle)'
 }
 
+const EXPORT_FEEDBACK_OK_STYLE: CSSProperties = {
+  backgroundColor: 'var(--accent-soft)',
+  borderColor: 'var(--border-subtle)',
+  color: 'var(--accent-text)'
+}
+
+const EXPORT_FEEDBACK_ERR_STYLE: CSSProperties = {
+  backgroundColor: 'var(--danger-soft)',
+  borderColor: 'var(--border-subtle)',
+  color: 'var(--danger)'
+}
+
 /** 480px slide-over note inspector with full Markdown, inline editing, SmartLinkCards, image Lightbox, and attachments. */
 export const NoteDetailDrawer = memo(function NoteDetailDrawer({
   note,
@@ -135,16 +159,25 @@ export const NoteDetailDrawer = memo(function NoteDetailDrawer({
   const [lightboxImage, setLightboxImage] = useState<LightboxImage | null>(null)
   const [failedImages, setFailedImages] = useState<ReadonlySet<string>>(() => new Set())
   const [copied, setCopied] = useState(false)
+  const [exporting, setExporting] = useState(false)
+  const [exportFeedback, setExportFeedback] = useState<ExportFeedback | null>(null)
   const [saving, setSaving] = useState(false)
   const [saveError, setSaveError] = useState<string | null>(null)
 
   const drawerRef = useRef<HTMLElement | null>(null)
   const copyTimerRef = useRef<number | null>(null)
+  const exportTimerRef = useRef<number | null>(null)
+  const mountedRef = useRef(true)
 
   useEffect(() => {
+    mountedRef.current = true
     return () => {
+      mountedRef.current = false
       if (copyTimerRef.current !== null) {
         window.clearTimeout(copyTimerRef.current)
+      }
+      if (exportTimerRef.current !== null) {
+        window.clearTimeout(exportTimerRef.current)
       }
     }
   }, [])
@@ -246,6 +279,45 @@ export const NoteDetailDrawer = memo(function NoteDetailDrawer({
     }, 1500)
   }, [note.body, note.links])
 
+  const scheduleClearExportFeedback = useCallback((): void => {
+    if (exportTimerRef.current !== null) {
+      window.clearTimeout(exportTimerRef.current)
+    }
+    exportTimerRef.current = window.setTimeout(() => {
+      exportTimerRef.current = null
+      if (mountedRef.current) {
+        setExportFeedback(null)
+      }
+    }, 4000)
+  }, [])
+
+  const handleExportMarkdown = useCallback(async (): Promise<void> => {
+    if (exporting) return
+    setExporting(true)
+    try {
+      const res = await window.klipApi.exportNoteMarkdown(note.id)
+      if (!mountedRef.current || res.canceled) return
+      if (res.error) {
+        setExportFeedback({ ok: false, text: res.error })
+      } else {
+        const filename = extractBasename(res.filePath ?? 'note.md')
+        setExportFeedback({ ok: true, text: `Exported to ${filename}` })
+      }
+      scheduleClearExportFeedback()
+    } catch (err) {
+      if (!mountedRef.current) return
+      setExportFeedback({
+        ok: false,
+        text: err instanceof Error ? err.message : 'Markdown export failed.'
+      })
+      scheduleClearExportFeedback()
+    } finally {
+      if (mountedRef.current) {
+        setExporting(false)
+      }
+    }
+  }, [exporting, note.id, scheduleClearExportFeedback])
+
   const handleDeleteClick = useCallback((): void => {
     onDelete(note)
     onClose()
@@ -321,11 +393,23 @@ export const NoteDetailDrawer = memo(function NoteDetailDrawer({
               onClick={handleCopy}
               disabled={!canCopy}
               aria-label={copied ? 'Copied to clipboard' : 'Copy note text or link'}
-              className="inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-medium transition-colors hover:text-[var(--text-primary)] disabled:opacity-45"
+              className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-lg px-2.5 py-1.5 text-xs font-medium transition-colors hover:text-[var(--text-primary)] disabled:opacity-45"
               style={copied ? STATUS_DONE_STYLE : SUBTLE_BUTTON_STYLE}
             >
               {copied ? <Check size={13} aria-hidden="true" /> : <Copy size={13} aria-hidden="true" />}
               {copied ? 'Copied' : 'Copy'}
+            </button>
+            <button
+              type="button"
+              onClick={() => void handleExportMarkdown()}
+              disabled={exporting}
+              aria-label="Export note as Markdown"
+              title="Export note as Obsidian-friendly Markdown (.md)"
+              className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-lg px-2.5 py-1.5 text-xs font-medium transition-colors hover:text-[var(--text-primary)] disabled:opacity-55"
+              style={SUBTLE_BUTTON_STYLE}
+            >
+              <Download size={13} aria-hidden="true" />
+              {exporting ? 'Exporting...' : 'Export .md'}
             </button>
           </div>
 
@@ -372,6 +456,23 @@ export const NoteDetailDrawer = memo(function NoteDetailDrawer({
             </button>
           </div>
         </div>
+
+        {exportFeedback && (
+          <div
+            role="status"
+            aria-live="polite"
+            title={exportFeedback.text}
+            className="flex items-center gap-1.5 border-b px-5 py-2 text-xs font-medium"
+            style={exportFeedback.ok ? EXPORT_FEEDBACK_OK_STYLE : EXPORT_FEEDBACK_ERR_STYLE}
+          >
+            {exportFeedback.ok ? (
+              <Check size={13} className="shrink-0" aria-hidden="true" />
+            ) : (
+              <AlertTriangle size={13} className="shrink-0" aria-hidden="true" />
+            )}
+            <span className="truncate">{exportFeedback.text}</span>
+          </div>
+        )}
 
         {/* Drawer Body */}
         <div className="flex-1 overflow-y-auto p-5">
