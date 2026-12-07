@@ -136,6 +136,15 @@ export interface MarkdownExportResult {
   error?: string
 }
 
+export interface UpdateCheckResult {
+  status: 'up-to-date' | 'update-available' | 'error'
+  currentVersion: string
+  latestVersion?: string
+  releaseUrl?: string
+  publishedAt?: string
+  error?: string
+}
+
 export interface CreateNoteInput {
   body: string
   extraTags?: string[]
