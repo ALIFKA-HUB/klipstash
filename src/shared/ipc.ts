@@ -5,6 +5,7 @@ import type {
   CreateNoteInput,
   DraftState,
   DuplicateLinkMatch,
+  MarkdownExportResult,
   NoteAttachment,
   NoteRecord,
   NoteSearchFilter,
@@ -25,6 +26,7 @@ export const IPC = {
   NOTES_LIST: 'notes:list',
   NOTES_FACETS: 'notes:facets',
   NOTES_FIND_DUPLICATES: 'notes:find-duplicates',
+  NOTES_EXPORT_MARKDOWN: 'notes:export-markdown',
   DRAFT_GET: 'draft:get',
   DRAFT_SAVE: 'draft:save',
   DRAFT_CLEAR: 'draft:clear',
@@ -59,6 +61,7 @@ export interface KlipApi {
   listNotes(filter?: NoteSearchFilter): Promise<NoteRecord[]>
   listFacets(): Promise<VaultFacets>
   findDuplicateLinks(urls: string[]): Promise<DuplicateLinkMatch[]>
+  exportNoteMarkdown(id: string): Promise<MarkdownExportResult>
   getDraft(): Promise<DraftState>
   saveDraft(input: SaveDraftInput): Promise<void>
   clearDraft(): Promise<void>
