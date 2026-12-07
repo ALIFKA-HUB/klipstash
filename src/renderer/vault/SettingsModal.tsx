@@ -2,6 +2,7 @@ import {
   memo,
   useCallback,
   useEffect,
+  useRef,
   useState,
   type CSSProperties,
   type KeyboardEvent as ReactKeyboardEvent,
@@ -11,9 +12,11 @@ import {
   AlertTriangle,
   Check,
   Download,
+  ExternalLink,
   FolderOpen,
   Monitor,
   Moon,
+  RefreshCw,
   RotateCcw,
   Sun,
   Upload,
@@ -23,7 +26,8 @@ import {
   DEFAULT_HOTKEY,
   type AppSettings,
   type SettingsStatus,
-  type ThemeMode
+  type ThemeMode,
+  type UpdateCheckResult
 } from '../../shared/types'
 
 interface SettingsModalProps {
@@ -132,6 +136,11 @@ const SWITCH_OFF_STYLE: CSSProperties = {
   backgroundColor: 'var(--border-strong)'
 }
 
+const RELEASE_BUTTON_STYLE: CSSProperties = {
+  backgroundColor: 'var(--accent-soft)',
+  color: 'var(--accent-text)'
+}
+
 function formatAccelerator(accelerator: string): string {
   return accelerator.replace('CommandOrControl', 'Ctrl')
 }
@@ -177,6 +186,16 @@ export const SettingsModal = memo(function SettingsModal({
   const [hotkeyMsg, setHotkeyMsg] = useState<StatusFeedback | null>(null)
   const [backupBusy, setBackupBusy] = useState<'export' | 'import' | null>(null)
   const [backupMsg, setBackupMsg] = useState<StatusFeedback | null>(null)
+  const [checkingUpdates, setCheckingUpdates] = useState(false)
+  const [updateResult, setUpdateResult] = useState<UpdateCheckResult | null>(null)
+  const mountedRef = useRef(true)
+
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+    }
+  }, [])
 
   // Capture-phase Escape so SettingsModal always closes before NoteDetailDrawer or VaultApp.
   useEffect(() => {
@@ -278,6 +297,33 @@ export const SettingsModal = memo(function SettingsModal({
     }
   }, [backupBusy])
 
+  const handleCheckUpdates = useCallback(async (): Promise<void> => {
+    if (checkingUpdates) return
+    setCheckingUpdates(true)
+    try {
+      const res = await window.klipApi.checkForUpdates()
+      if (!mountedRef.current) return
+      setUpdateResult(res)
+    } catch (err) {
+      if (!mountedRef.current) return
+      setUpdateResult({
+        status: 'error',
+        currentVersion: '',
+        error: err instanceof Error ? err.message : 'Unable to check for updates.'
+      })
+    } finally {
+      if (mountedRef.current) {
+        setCheckingUpdates(false)
+      }
+    }
+  }, [checkingUpdates])
+
+  const handleOpenRelease = useCallback((): void => {
+    if (updateResult?.releaseUrl) {
+      void window.klipApi.openExternalUrl(updateResult.releaseUrl)
+    }
+  }, [updateResult])
+
   const isCustomHotkey = hotkeyInput !== DEFAULT_HOTKEY
 
   return (
@@ -290,7 +336,7 @@ export const SettingsModal = memo(function SettingsModal({
         aria-modal="true"
         aria-labelledby="settings-modal-title"
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-md rounded-2xl border p-5"
+        className="max-h-[90vh] w-full max-w-md overflow-y-auto rounded-2xl border p-5"
         style={DIALOG_STYLE}
       >
         <div className="flex items-center justify-between pb-3">
@@ -497,6 +543,84 @@ export const SettingsModal = memo(function SettingsModal({
               {backupMsg.text}
             </p>
           )}
+        </div>
+
+        {/* Updates */}
+        <div className="mt-5 border-t pt-4" style={BORDER_SUBTLE_STYLE}>
+          <div className="text-xs font-semibold" style={TEXT_SECONDARY_STYLE}>
+            Updates
+          </div>
+          <div
+            className="mt-2.5 rounded-xl border px-3.5 py-3"
+            style={CARD_ROW_STYLE}
+          >
+            <div className="flex items-center justify-between gap-3">
+              <div className="min-w-0">
+                <div className="text-xs font-semibold">GitHub Releases</div>
+                <div className="text-[11px]" style={TEXT_MUTED_STYLE}>
+                  Check manually for newer Windows portable builds.
+                </div>
+              </div>
+              <button
+                type="button"
+                disabled={checkingUpdates}
+                onClick={() => void handleCheckUpdates()}
+                className="inline-flex shrink-0 items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-medium transition-colors hover:border-[var(--border-strong)] disabled:opacity-60"
+                style={ACTION_BUTTON_STYLE}
+              >
+                <span
+                  className={checkingUpdates ? 'inline-flex animate-spin' : 'inline-flex'}
+                  aria-hidden="true"
+                >
+                  <RefreshCw size={12} />
+                </span>
+                {checkingUpdates ? 'Checking...' : 'Check for Updates'}
+              </button>
+            </div>
+
+            {updateResult && (
+              <div
+                role="status"
+                aria-live="polite"
+                className="mt-2.5 flex items-center justify-between gap-2 border-t pt-2.5 text-xs"
+                style={BORDER_SUBTLE_STYLE}
+              >
+                {updateResult.status === 'up-to-date' ? (
+                  <span className="inline-flex items-center gap-1.5 font-medium" style={ACCENT_TEXT_STYLE}>
+                    <Check size={13} className="shrink-0" aria-hidden="true" />
+                    <span>Up to date (v{updateResult.currentVersion})</span>
+                  </span>
+                ) : updateResult.status === 'update-available' ? (
+                  <>
+                    <span className="inline-flex min-w-0 items-center gap-1.5 font-medium" style={ACCENT_TEXT_STYLE}>
+                      <Download size={13} className="shrink-0" aria-hidden="true" />
+                      <span className="truncate">
+                        Update available (v{updateResult.latestVersion})
+                      </span>
+                    </span>
+                    {updateResult.releaseUrl && (
+                      <button
+                        type="button"
+                        onClick={handleOpenRelease}
+                        className="inline-flex shrink-0 items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-semibold transition-opacity hover:opacity-90"
+                        style={RELEASE_BUTTON_STYLE}
+                      >
+                        <ExternalLink size={12} aria-hidden="true" />
+                        Open Release
+                      </button>
+                    )}
+                  </>
+                ) : (
+                  <span className="inline-flex min-w-0 items-center gap-1.5" style={DANGER_TEXT_STYLE}>
+                    <AlertTriangle size={13} className="shrink-0" aria-hidden="true" />
+                    <span className="truncate">
+                      {updateResult.error ?? 'Unable to check for updates.'}
+                    </span>
+                  </span>
+                )}
+              </div>
+            )}
+          </div>
         </div>
       </div>
     </div>
