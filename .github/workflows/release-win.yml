@@ -1,0 +1,45 @@
+name: Release Windows Portable
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  release-win:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Verify tests, types, lint, and audit
+        run: |
+          npm test
+          npm run typecheck
+          npm run lint
+          npm audit --omit=dev --audit-level=high
+      - name: Build and package Windows x64 Portable .exe
+        run: npm run package:win
+      - name: Generate SHA256SUMS.txt
+        shell: pwsh
+        run: |
+          $exe = Get-ChildItem dist\KlipStash-Portable-*.exe | Select-Object -First 1
+          if (-not $exe) { throw 'Portable .exe not found in dist/' }
+          node scripts/generate-checksums.mjs dist/SHA256SUMS.txt $exe.FullName
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: pwsh
+        run: |
+          $exe = Get-ChildItem dist\KlipStash-Portable-*.exe | Select-Object -First 1
+          if (-not $exe) { throw 'Portable .exe not found in dist/' }
+          gh release create "${{ github.ref_name }}" $exe.FullName dist/SHA256SUMS.txt --title "KlipStash ${{ github.ref_name }}" --generate-notes
