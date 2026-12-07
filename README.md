@@ -1,5 +1,7 @@
 # KlipStash
 
+[![Desktop App CI](https://github.com/ALIFKA-HUB/klipstash/actions/workflows/ci.yml/badge.svg)](https://github.com/ALIFKA-HUB/klipstash/actions/workflows/ci.yml)
+
 **Catch fast. Find anytime.**
 
 A local-first Windows quick-capture note and visual research vault built with Electron, React, TypeScript, Tailwind CSS, and offline SQLite WASM. Press `Ctrl+Shift+Space` anywhere on Windows to capture GitHub repositories, Threads posts, YouTube talks, notes, and screenshots without breaking flow, then triage everything in a calm Studio Reading Masonry Vault.
@@ -97,6 +99,18 @@ npm run build
 # Package Windows x64 Portable .exe into dist/
 npm run package:win
 ```
+
+### Automated CI Verification
+
+Every push and pull request targeting `main` runs the Windows GitHub Actions workflow ([`.github/workflows/ci.yml`](./.github/workflows/ci.yml)) on `windows-latest` with Node `22`:
+
+1. `npm ci` clean lockfile install
+2. `npm test` Vitest unit test suite (parsers, SQLite notes repo, attachments, SSRF link fetcher, zip-slip backup/restore)
+3. `npm run typecheck` strict TypeScript validation (`tsconfig.node.json` and `tsconfig.web.json`)
+4. `npm run lint` ESLint + `eslint-plugin-security` static checks
+5. `npm run build` Electron main, preload, and renderer production bundles
+6. `npm audit --omit=dev --audit-level=high` production dependency vulnerability gate
+7. Brand icon presence check (`resources/icon.png` and `resources/icon.ico`)
 
 ### Tech Stack
 
