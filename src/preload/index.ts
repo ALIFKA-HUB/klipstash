@@ -46,6 +46,7 @@ const klipApi: KlipApi = {
   importBackupZip: () => ipcRenderer.invoke(IPC.BACKUP_IMPORT_ZIP),
   getSettings: () => ipcRenderer.invoke(IPC.SETTINGS_GET),
   updateSettings: (patch) => ipcRenderer.invoke(IPC.SETTINGS_UPDATE, patch),
+  checkForUpdates: () => ipcRenderer.invoke(IPC.APP_CHECK_UPDATES),
   onNotesChanged: (cb) => subscribeVoid(IPC.EVENT_NOTES_CHANGED, cb),
   onCaptureOpened: (cb) => subscribeVoid(IPC.EVENT_CAPTURE_OPENED, cb),
   onFocusNote: (cb) => subscribePayload<string>(IPC.EVENT_FOCUS_NOTE, cb),
