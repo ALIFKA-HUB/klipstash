@@ -56,7 +56,7 @@
 - Consumes: 6 verified Electron 45.6.1 desktop PNGs and `src/renderer/styles/tokens.css`
 - Produces: GitHub-renderable visual showcase `README.md` and `docs/UI.md`
 
-- [ ] **Step 1: Create branch and commit the staged roadmap plan**
+- [x] **Step 1: Create branch and commit the staged roadmap plan**
 
 ```powershell
 Set-Location 'C:\Users\ASUS\Documents\ALIFKA\PROJECT\DesktopApp\KlipStash'
@@ -67,7 +67,7 @@ git add docs/superpowers/plans/2026-12-07-post-v1-staged-roadmap.md
 git commit -m "docs: add post-v1 staged implementation roadmap plan"
 ```
 
-- [ ] **Step 2: Copy the 6 verified Electron UI screenshots into `docs/screenshots/` and commit**
+- [x] **Step 2: Copy the 6 verified Electron UI screenshots into `docs/screenshots/` and commit**
 
 ```powershell
 New-Item -ItemType Directory -Force -Path 'docs\screenshots' | Out-Null
@@ -79,7 +79,7 @@ git add docs/screenshots/*.png
 git commit -m "docs: add desktop UI screenshots for Vault, Drawer, Quick Capture, and Settings"
 ```
 
-- [ ] **Step 3: Create `docs/UI.md` with relative image links (`./screenshots/*.png`), token table, component inventory, and shortcut matrix**
+- [x] **Step 3: Create `docs/UI.md` with relative image links (`./screenshots/*.png`), token table, component inventory, and shortcut matrix**
 
 Create `docs/UI.md` documenting:
 - Hybrid surface rules (`.popup-glass` Frosted Glass on Quick Capture + Solid Matte on Vault)
@@ -94,7 +94,7 @@ git add docs/UI.md
 git commit -m "docs: add Studio Reading UI system and component guide"
 ```
 
-- [ ] **Step 4: Create showcase `README.md` with hero Vault preview, download link, security summary, and build commands**
+- [x] **Step 4: Create showcase `README.md` with hero Vault preview, download link, security summary, and build commands**
 
 Create `README.md` containing:
 - Brand header (`KlipStash — Catch fast. Find anytime.`) + direct link to `https://github.com/ALIFKA-HUB/klipstash/releases/latest`
@@ -110,7 +110,7 @@ git add README.md
 git commit -m "docs: add KlipStash README with visual showcase and Windows download guide"
 ```
 
-- [ ] **Step 5: Push PR A and merge to `main` via `--merge`**
+- [x] **Step 5: Push PR A and merge to `main` via `--merge`**
 
 ```powershell
 git push -u origin docs/readme-and-ui-showcase
@@ -138,7 +138,7 @@ git pull --ff-only origin main
 - Consumes: `index.html`, `public/media/klipstash-poster.png`, `public/favicon.svg`
 - Produces: Complete OG/Twitter social cards, `public/robots.txt`, verified `tests/seo.test.ts`, and visual `README.md` + `docs/UI.md`
 
-- [ ] **Step 1: Create branch and commit the 6 verified Landing screenshots**
+- [x] **Step 1: Create branch and commit the 6 verified Landing screenshots**
 
 ```powershell
 Set-Location 'C:\Users\ASUS\Documents\ALIFKA\PROJECT\WebApp\klipstash-landing'
@@ -154,7 +154,7 @@ git add docs/screenshots/*.png
 git commit -m "docs: add landing page UI screenshots for Hero, Remotion, Scenarios, and Mobile"
 ```
 
-- [ ] **Step 2: Create `docs/UI.md` and embed visual previews in `README.md` (zero em/en-dashes)**
+- [x] **Step 2: Create `docs/UI.md` and embed visual previews in `README.md` (zero em/en-dashes)**
 
 Add relative links to `./screenshots/landing-hero-dark.png`, `./screenshots/landing-remotion-dark.png`, `./screenshots/landing-scenarios-dark.png`, and `./screenshots/landing-mobile-dark.png` inside `docs/UI.md` and `README.md`.
 
@@ -163,7 +163,7 @@ git add docs/UI.md README.md
 git commit -m "docs: add landing UI guide and embed visual previews in README"
 ```
 
-- [ ] **Step 3: Write failing SEO metadata & public asset test in `tests/seo.test.ts` (RED)**
+- [x] **Step 3: Write failing SEO metadata & public asset test in `tests/seo.test.ts` (RED)**
 
 ```ts
 import { existsSync, readFileSync } from 'node:fs'
@@ -194,7 +194,7 @@ describe('Landing SEO and social card metadata', () => {
 
 Run: `npx vitest run tests/seo.test.ts` -> Expected: FAIL (missing `og:title` and `public/robots.txt`).
 
-- [ ] **Step 4: Update `index.html` with OG/Twitter metadata + relative `./favicon.svg` and create `public/robots.txt` (GREEN)**
+- [x] **Step 4: Update `index.html` with OG/Twitter metadata + relative `./favicon.svg` and create `public/robots.txt` (GREEN)**
 
 Update `index.html` head tags:
 ```html
@@ -232,7 +232,7 @@ git add tests/seo.test.ts
 git commit -m "test(seo): add HTML social metadata and public media asset verification tests"
 ```
 
-- [ ] **Step 5: Verify full suite, push PR B, and merge to `main` via `--merge`**
+- [x] **Step 5: Verify full suite, push PR B, and merge to `main` via `--merge`**
 
 ```powershell
 npm test; if ($LASTEXITCODE -ne 0) { exit 1 }
@@ -262,7 +262,7 @@ git pull --ff-only origin main
 - Consumes: `import.meta.env.BASE_URL` in Vite build
 - Produces: Zero-404 subpath-compatible Vite build (`GITHUB_PAGES=true npm run build`), production `vercel.json` headers, and automated `.github/workflows/deploy-pages.yml`
 
-- [ ] **Step 1: Create branch and add `vercel.json` with strict security & immutable asset cache headers**
+- [x] **Step 1: Create branch and add `vercel.json` with strict security & immutable asset cache headers**
 
 Create `vercel.json`:
 ```json
@@ -297,7 +297,7 @@ git add vercel.json
 git commit -m "chore(deploy): add Vercel security headers and immutable asset caching config"
 ```
 
-- [ ] **Step 2: Support configurable Vite base path for GitHub Pages and Vercel**
+- [x] **Step 2: Support configurable Vite base path for GitHub Pages and Vercel**
 
 Update `vite.config.ts`:
 ```ts
@@ -326,7 +326,7 @@ git add vite.config.ts src/components/RemotionShowcaseSection.tsx
 git commit -m "chore(deploy): support configurable Vite base path for GitHub Pages and Vercel"
 ```
 
-- [ ] **Step 3: Add `.github/workflows/deploy-pages.yml` and commit**
+- [x] **Step 3: Add `.github/workflows/deploy-pages.yml` and commit**
 
 Create `.github/workflows/deploy-pages.yml`:
 ```yaml
@@ -390,7 +390,7 @@ git add .github/workflows/deploy-pages.yml
 git commit -m "ci(deploy): add GitHub Pages deployment workflow for landing page"
 ```
 
-- [ ] **Step 4: Push PR C, merge to `main`, and (with user confirmation) flip visibility / activate live deployment**
+- [x] **Step 4: Push PR C, merge to `main`, and (with user confirmation) flip visibility / activate live deployment**
 
 ```powershell
 git push -u origin feat/deploy-config
@@ -412,7 +412,7 @@ git pull --ff-only origin main
 - Create: `.github/workflows/ci.yml`
 - Modify: `README.md`
 
-- [ ] **Step 1: Create `.github/workflows/ci.yml` with Node/Electron test, typecheck, lint, and build jobs**
+- [x] **Step 1: Create `.github/workflows/ci.yml` with Node/Electron test, typecheck, lint, and build jobs**
 
 ```yaml
 name: Desktop App CI
@@ -457,7 +457,7 @@ git add .github/workflows/ci.yml
 git commit -m "ci: add Windows GitHub Actions workflow for tests, typecheck, lint, and Electron build"
 ```
 
-- [ ] **Step 2: Add production `npm audit --omit=dev --audit-level=high` and icon asset check to `.github/workflows/ci.yml`**
+- [x] **Step 2: Add production `npm audit --omit=dev --audit-level=high` and icon asset check to `.github/workflows/ci.yml`**
 
 Append steps to `verify` job:
 ```yaml
@@ -477,7 +477,7 @@ git add .github/workflows/ci.yml
 git commit -m "ci: add production npm audit gate and brand icon verification step"
 ```
 
-- [ ] **Step 3: Add CI workflow badge and verification section to `README.md`, then push & merge PR D (`--merge`)**
+- [x] **Step 3: Add CI workflow badge and verification section to `README.md`, then push & merge PR D (`--merge`)**
 
 ```powershell
 git add README.md
@@ -504,7 +504,7 @@ git pull --ff-only origin main
 **Interfaces:**
 - Produces: `scripts/generate-checksums.mjs` exporting `computeSha256File(filePath: string): string` and `writeChecksumsFile(filePaths: string[], outputPath: string): string` + CLI runner.
 
-- [ ] **Step 1: Write failing unit tests in `tests/checksums.test.ts` (RED)**
+- [x] **Step 1: Write failing unit tests in `tests/checksums.test.ts` (RED)**
 
 ```ts
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
@@ -539,7 +539,7 @@ describe('generate-checksums', () => {
 
 Run: `npx vitest run tests/checksums.test.ts` -> Expected: FAIL (module not found).
 
-- [ ] **Step 2: Implement `scripts/generate-checksums.mjs` (GREEN) and commit**
+- [x] **Step 2: Implement `scripts/generate-checksums.mjs` (GREEN) and commit**
 
 ```js
 import { createHash } from 'node:crypto'
@@ -581,7 +581,7 @@ git add scripts/generate-checksums.mjs tests/checksums.test.ts
 git commit -m "chore(release): add SHA-256 checksum generator script with TDD tests"
 ```
 
-- [ ] **Step 3: Create `.github/workflows/release-win.yml` and commit**
+- [x] **Step 3: Create `.github/workflows/release-win.yml` and commit**
 
 ```yaml
 name: Release Windows Portable
@@ -634,7 +634,7 @@ git add .github/workflows/release-win.yml
 git commit -m "ci: add tag-triggered Windows Portable .exe GitHub Release workflow"
 ```
 
-- [ ] **Step 4: Add `CHANGELOG.md`, push PR E, and merge to `main` via `--merge`**
+- [x] **Step 4: Add `CHANGELOG.md`, push PR E, and merge to `main` via `--merge`**
 
 Create `CHANGELOG.md` documenting `v1.0.0` (2026-12-06) release items and `Unreleased` section.
 
@@ -660,7 +660,7 @@ git pull --ff-only origin main
 - Create: `.github/workflows/ci.yml`
 - Modify: `README.md`
 
-- [ ] **Step 1: Add `scripts/check-copy.mjs` enforcing zero em/en-dashes and zero placeholder tokens across `index.html`, `src/`, `README.md`, and `docs/UI.md`**
+- [x] **Step 1: Add `scripts/check-copy.mjs` enforcing zero em/en-dashes and zero placeholder tokens across `index.html`, `src/`, `README.md`, and `docs/UI.md`**
 
 ```js
 import { readdirSync, readFileSync, statSync } from 'node:fs'
@@ -709,7 +709,7 @@ git add scripts/check-copy.mjs package.json
 git commit -m "ci: add automated copy hygiene regression check script"
 ```
 
-- [ ] **Step 2: Create `.github/workflows/ci.yml` running tests, typecheck, lint, copy check, prod audit, Vite build, and Remotion composition verification**
+- [x] **Step 2: Create `.github/workflows/ci.yml` running tests, typecheck, lint, copy check, prod audit, Vite build, and Remotion composition verification**
 
 ```yaml
 name: Landing Page CI
@@ -758,7 +758,7 @@ git add .github/workflows/ci.yml
 git commit -m "ci: add GitHub Actions workflow for tests, lint, audit, Vite build, and Remotion checks"
 ```
 
-- [ ] **Step 3: Update `README.md` with CI status badge, push PR F, and merge to `main` via `--merge`**
+- [x] **Step 3: Update `README.md` with CI status badge, push PR F, and merge to `main` via `--merge`**
 
 ```powershell
 git add README.md
@@ -794,7 +794,7 @@ git pull --ff-only origin main
   - `buildSafeMarkdownFilename(note: NoteRecord): string` (strips Windows illegal chars `<>:"/\|?*`, enforces `.md`, max 64 chars)
   - `window.klipApi.exportNoteMarkdown(id: string): Promise<MarkdownExportResult>`
 
-- [ ] **Step 1: Write failing tests in `tests/markdownExport.test.ts` (RED)**
+- [x] **Step 1: Write failing tests in `tests/markdownExport.test.ts` (RED)**
 
 ```ts
 import { describe, expect, it } from 'vitest'
@@ -878,6 +878,8 @@ Run `npx vitest run tests/markdownExport.test.ts` -> Expected: FAIL. Commit test
 3. `feat(ipc): expose APP_CHECK_UPDATES IPC route and preload bridge`
 4. `feat(settings): add Check for Updates control in SettingsModal`
 
+- [x] **Completed:** SemVer comparator, timeout/size-capped GitHub Releases checker (`tests/updateChecker.test.ts`), `APP_CHECK_UPDATES` IPC route, and `SettingsModal` Check for Updates card merged into `main`.
+
 ---
 
 ### Task 9 (PR I — `ALIFKA-HUB/klipstash-landing`): Remotion 9:16 Vertical Reel & 1:1 Square Promo Cuts
@@ -911,9 +913,9 @@ Verify: `npx remotion compositions src/remotion/index.ts` lists 9 compositions (
 **Files:**
 - Modify: `package.json` (`"version": "1.1.0"`), `package-lock.json`, `CHANGELOG.md`
 
-- [ ] **Step 1:** Bump version to `1.1.0`, update `CHANGELOG.md` with Markdown Export and Update Checker notes, run full verification (`npm test`, `npm run typecheck`, `npm run lint`, `npm audit --omit=dev --audit-level=high`, `npm run build`, `npm run package:win`), generate `dist/SHA256SUMS.txt`.
-- [ ] **Step 2:** Commit `chore(release): bump KlipStash to v1.1.0 and update CHANGELOG.md`, open PR J, merge `--merge` to `main`.
-- [ ] **Step 3:** Tag `v1.1.0` on `main` (`git tag v1.1.0 && git push origin v1.1.0`) — triggers automated `.github/workflows/release-win.yml` (or publish directly via `gh release create v1.1.0`).
+- [x] **Step 1:** Bump version to `1.1.0`, update `CHANGELOG.md` with Markdown Export and Update Checker notes, run full verification (`npm test`, `npm run typecheck`, `npm run lint`, `npm audit --omit=dev --audit-level=high`, `npm run build`, `npm run package:win`), generate `dist/SHA256SUMS.txt`.
+- [x] **Step 2:** Commit `chore(release): bump KlipStash to v1.1.0 and update CHANGELOG.md`, open PR J, merge `--merge` to `main`.
+- [x] **Step 3:** Tag `v1.1.0` on `main` (`git tag v1.1.0 && git push origin v1.1.0`) — triggers automated `.github/workflows/release-win.yml` (or publish directly via `gh release create v1.1.0`).
 
 ---
 
