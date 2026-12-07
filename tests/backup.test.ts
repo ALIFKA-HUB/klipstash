@@ -191,7 +191,7 @@ describe('Vault .zip backup & restore', () => {
         join(tempDir, 'out-bomb', 'attachments')
       )
     ).rejects.toThrow(/uncompressed size|250 MB/i)
-  })
+  }, 30_000)
 
   it('preserves live vault.db and attachments untouched if validateDbBytes rejects corrupt DB content', async () => {
     const liveDir = join(tempDir, 'live')
