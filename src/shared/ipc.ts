@@ -13,6 +13,7 @@ import type {
   SaveDraftInput,
   SettingsStatus,
   StageFilesResult,
+  UpdateCheckResult,
   UpdateNoteInput,
   VaultFacets
 } from './types'
@@ -46,6 +47,7 @@ export const IPC = {
   BACKUP_IMPORT_ZIP: 'backup:import-zip',
   SETTINGS_GET: 'settings:get',
   SETTINGS_UPDATE: 'settings:update',
+  APP_CHECK_UPDATES: 'app:check-updates',
   EVENT_NOTES_CHANGED: 'event:notes-changed',
   EVENT_CAPTURE_OPENED: 'event:capture-opened',
   EVENT_FOCUS_NOTE: 'event:focus-note',
@@ -81,6 +83,7 @@ export interface KlipApi {
   importBackupZip(): Promise<BackupImportResult>
   getSettings(): Promise<SettingsStatus>
   updateSettings(patch: Partial<AppSettings>): Promise<SettingsStatus>
+  checkForUpdates(): Promise<UpdateCheckResult>
   onNotesChanged(cb: () => void): () => void
   onCaptureOpened(cb: () => void): () => void
   onFocusNote(cb: (noteId: string) => void): () => void
