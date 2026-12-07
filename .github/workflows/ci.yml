@@ -34,3 +34,11 @@ jobs:
         run: npm run lint
       - name: Build Electron bundles
         run: npm run build
+      - name: Production dependency audit
+        run: npm audit --omit=dev --audit-level=high
+      - name: Verify brand icons exist
+        shell: pwsh
+        run: |
+          if (-not (Test-Path 'resources/icon.png') -or -not (Test-Path 'resources/icon.ico')) {
+            throw 'Missing resources/icon.png or resources/icon.ico'
+          }
